@@ -1,0 +1,19 @@
+name = "mixybot-panel"
+main = "src/worker.js"
+compatibility_date = "2024-11-01"
+
+# La web (panel) se sirve desde la carpeta public/
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Base de datos D1 (crea la tuya con: wrangler d1 create mixybot)
+# y pega aquí el database_id que te da.
+[[d1_databases]]
+binding = "DB"
+database_name = "mixybot"
+database_id = "PON_AQUI_TU_DATABASE_ID"
+
+# Llave secreta que comparte el host (el bot en Cafirexos) para hablar con el panel.
+# NO la pongas aquí en texto. Súbela como secreto:  wrangler secret put HOST_KEY
+# y en el .env del host pon:  SUBBOTS_PANEL=https://TU-PANEL.workers.dev   SUBBOTS_KEY=<la misma llave>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>⋆˚࿔ MixyBot 𝜗𝜚 · Panel</title>
+<style>
+  :root{
+    /* tema por defecto: cian/azul */
+    --a1:#19e3ff; --a2:#2b6bff; --glow:#19e3ff;
+    --bg:#05060c; --bg2:#0a0d18; --card:#0c1020; --line:#1b2740;
+    --txt:#e8f0ff; --mut:#5d6b8c; --ok:#2ee58c; --hot:#ff4d6d; --warn:#ffb21f;
+  }
+  [data-theme="purple"]{ --a1:#c45cff; --a2:#ff3ea5; --glow:#c45cff; }
+  [data-theme="orange"]{ --a1:#ff8a1f; --a2:#ff3d3d; --glow:#ff7a1f; }
+
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    overflow-x:hidden; position:relative; min-height:100vh;
+    letter-spacing:.3px;
+  }
+  .mono{font-family:"SF Mono",ui-monospace,"Courier New",monospace}
+
+  /* ---------- fondo rejilla + brillo ---------- */
+  .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .bg .grid{position:absolute;inset:-50%;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:44px 44px; opacity:.18; transform:perspective(500px) rotateX(60deg) translateY(0);
+    animation:grid 14s linear infinite;}
+  @keyframes grid{to{transform:perspective(500px) rotateX(60deg) translateY(44px)}}
+  .bg .glowtop{position:absolute;top:-30%;left:50%;transform:translateX(-50%);width:120%;height:70%;
+    background:radial-gradient(ellipse at center,color-mix(in srgb,var(--glow) 22%,transparent),transparent 60%);
+    filter:blur(10px);opacity:.7}
+  .scan{position:fixed;inset:0;z-index:50;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);mix-blend-mode:overlay;opacity:.5}
+
+  .wrap{position:relative;z-index:2;max-width:460px;margin:0 auto;padding:18px 16px 120px}
+
+  /* ---------- BIOS boot ---------- */
+  #boot{position:fixed;inset:0;z-index:100;background:#02030a;color:var(--ok);
+    font-family:"SF Mono",ui-monospace,"Courier New",monospace;
+    display:flex;flex-direction:column;justify-content:center;padding:0 26px;transition:opacity .5s}
+  #boot.hide{opacity:0;pointer-events:none}
+  #boot .ln{font-size:15px;line-height:2;opacity:0;letter-spacing:1px}
+  #boot .ln.r{color:var(--hot)}
+  #boot .ln.show{opacity:1}
+  #boot .bar{height:6px;border:1px solid #1e2b1e;border-radius:6px;margin-top:26px;overflow:hidden;background:#07110a}
+  #boot .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hot),var(--warn));transition:width .25s}
+  #boot .skip{text-align:center;color:#3a4a5e;margin-top:22px;font-size:12px;letter-spacing:3px}
+
+  /* ---------- header / orbe ---------- */
+  .topbar{display:flex;justify-content:flex-end;margin-bottom:4px}
+  .themes{display:flex;gap:10px;background:#0a0f1e;border:1px solid var(--line);padding:8px 12px;border-radius:30px}
+  .themes b{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.2s}
+  .themes b.on{border-color:#fff;transform:scale(1.12)}
+  .t1{background:linear-gradient(135deg,#19e3ff,#2b6bff)}
+  .t2{background:linear-gradient(135deg,#c45cff,#ff3ea5)}
+  .t3{background:linear-gradient(135deg,#ff8a1f,#ff3d3d)}
+
+  .orb-wrap{display:flex;justify-content:center;margin:6px 0 2px}
+  .orb{position:relative;width:200px;height:200px;display:grid;place-items:center}
+  .orb .ring{position:absolute;border-radius:50%;border:2px solid transparent}
+  .orb .r1{inset:0;border-top-color:var(--hot);border-right-color:var(--a2);animation:spin 6s linear infinite}
+  .orb .r2{inset:16px;border-bottom-color:var(--warn);border-left-color:var(--a1);animation:spin 9s linear infinite reverse}
+  .orb .r3{inset:30px;border:1px dashed color-mix(in srgb,var(--a1) 50%,transparent);animation:spin 20s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .orb .core{width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--a1) 85%,#fff),var(--a2) 55%,#0a1230 100%);
+    box-shadow:0 0 40px color-mix(in srgb,var(--glow) 70%,transparent),inset 0 0 30px rgba(0,0,0,.5);
+    display:grid;place-items:center;animation:pulse 3s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 0 70px var(--glow),inset 0 0 30px rgba(0,0,0,.5)}}
+  .orb .core svg{width:52px;height:52px;opacity:.95;filter:drop-shadow(0 0 6px rgba(255,255,255,.6))}
+  .orb .dot{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--warn);box-shadow:0 0 12px var(--warn)}
+  .orb .d1{top:40px;right:26px;animation:spin 6s linear infinite}
+  .orb .d2{bottom:34px;left:30px;background:var(--hot);box-shadow:0 0 12px var(--hot);animation:spin 9s linear infinite reverse}
+
+  .brand{text-align:center;font-weight:800;font-size:40px;letter-spacing:7px;margin:2px 0 4px;
+    background:linear-gradient(180deg,var(--hot),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 30px color-mix(in srgb,var(--glow) 35%,transparent)}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+  .badge{font-size:13px;padding:7px 14px;border-radius:7px;border:1px solid var(--line);background:#070b16}
+  .badge.on{border-color:var(--ok);color:var(--ok)}
+  .badge.on::before{content:"● ";animation:blink 1.4s steps(1) infinite}
+  .badge.clk{border-color:color-mix(in srgb,var(--warn) 60%,var(--line));color:var(--warn)}
+  @keyframes blink{50%{opacity:.25}}
+
+  /* ---------- tarjetas HUD ---------- */
+  .card{position:relative;background:linear-gradient(160deg,var(--card),#070a14);border:1px solid var(--line);
+    border-left:3px solid var(--a1);padding:20px;margin-bottom:18px;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+  .card::after{content:"";position:absolute;right:0;bottom:0;width:16px;height:16px;
+    background:linear-gradient(135deg,transparent 50%,var(--a1) 50%)}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+  .stat .k{color:var(--mut);font-size:13px;letter-spacing:3px;text-transform:uppercase}
+  .stat .v{font-weight:800;font-size:40px;line-height:1.1;letter-spacing:1px;
+    text-shadow:0 0 18px color-mix(in srgb,var(--glow) 40%,transparent)}
+  .sep{grid-column:1/-1;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:6px 0}
+  .stat.full{grid-column:1/-1}
+  .stat.full .v{color:var(--a1)}
+
+  .title{font-weight:800;letter-spacing:6px;color:var(--hot);text-align:center;font-size:26px;margin-bottom:4px;
+    text-shadow:0 0 20px color-mix(in srgb,var(--hot) 40%,transparent)}
+  .dash{border:0;border-top:1px dashed var(--line);margin:12px 0 16px}
+  .in{width:100%;background:#060a15;border:1px solid var(--line);color:var(--txt);font-size:17px;
+    padding:16px;border-radius:9px;letter-spacing:2px;outline:none;transition:.2s}
+  .in:focus{border-color:var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 18%,transparent)}
+  .btn{width:100%;margin-top:12px;padding:16px;border:1px solid var(--hot);border-radius:9px;cursor:pointer;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--hot) 14%,transparent),color-mix(in srgb,var(--a2) 14%,transparent));
+    color:var(--txt);font-weight:800;letter-spacing:4px;font-size:16px;transition:.15s}
+  .btn:active{transform:scale(.98)}
+  .btn.gold{border-color:var(--warn)}
+  .btn.ghost{background:#070b16;border-color:var(--line)}
+
+  .ultra .row{display:flex;align-items:center;gap:14px}
+  .ultra .nm{font-weight:800;font-size:34px;letter-spacing:4px;color:var(--warn);
+    text-shadow:0 0 18px color-mix(in srgb,var(--warn) 45%,transparent)}
+  .ultra .sub{color:var(--mut);font-size:13px;letter-spacing:2px;line-height:1.4;max-width:120px}
+  .ultra .btn{width:auto;flex:1;margin-top:0}
+
+  /* salida del código */
+  .code-out{margin-top:14px;padding:16px;border:1px dashed var(--ok);border-radius:9px;background:#05120b;display:none}
+  .code-out.show{display:block;animation:fade .4s}
+  .code-out .lbl{color:var(--mut);font-size:12px;letter-spacing:3px}
+  .code-out .code{font-size:30px;font-weight:800;letter-spacing:6px;color:var(--ok);margin-top:6px}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}}
+
+  /* ---------- vistas ---------- */
+  .view{display:none}.view.on{display:block;animation:fade .3s}
+
+  /* ---------- nav inferior ---------- */
+  .nav{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;display:flex;gap:6px;
+    background:#070b16cc;backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:40px;padding:8px}
+  .nav b{width:62px;height:52px;display:grid;place-items:center;border-radius:30px;cursor:pointer;color:var(--mut);transition:.2s}
+  .nav b.on{color:var(--txt);background:color-mix(in srgb,var(--a1) 16%,transparent);
+    box-shadow:0 0 18px color-mix(in srgb,var(--glow) 35%,transparent)}
+  .nav b.on::after{content:"";position:absolute;margin-top:34px;width:20px;height:3px;border-radius:3px;background:var(--hot)}
+  .nav svg{width:24px;height:24px}
+
+  /* toast */
+  #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);z-index:60;
+    background:#0c1326;border:1px solid var(--a1);color:var(--txt);padding:12px 20px;border-radius:10px;
+    font-size:14px;letter-spacing:1px;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .muttxt{color:var(--mut);font-size:13px;line-height:1.7;letter-spacing:.5px}
+  .kpi{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+  .kpi:last-child{border:0}
+  .kpi .l{color:var(--mut);letter-spacing:1px}.kpi .n{font-weight:800;color:var(--a1)}
+  .barline{height:8px;background:#0a1120;border-radius:6px;overflow:hidden;margin-top:8px}
+  .barline i{display:block;height:100%;background:linear-gradient(90deg,var(--a1),var(--a2))}
+</style>
+</head>
+<body>
+
+<div class="bg"><div class="grid"></div><div class="glowtop"></div></div>
+<div class="scan"></div>
+
+<!-- ===== BIOS BOOT ===== -->
+<div id="boot" onclick="skipBoot()">
+  <div class="ln r" data-i="0">&gt; MIXYBOT BIOS v1.0 — POST</div>
+  <div class="ln" data-i="1">&gt; CPU ................. <span style="color:var(--ok)">OK</span></div>
+  <div class="ln" data-i="2">&gt; MEMORIA ............. <span style="color:var(--ok)">OK</span></div>
+  <div class="ln" data-i="3">&gt; CARGANDO MODULOS .... <span style="color:var(--ok)">OK</span></div>
+  <div class="ln" data-i="4">&gt; WHATSAPP LINK ....... <span style="color:var(--ok)">OK</span></div>
+  <div class="ln" data-i="5">&gt; BASE DE DATOS ....... <span style="color:var(--ok)">OK</span></div>
+  <div class="ln" data-i="6">&gt; INICIANDO PANEL ..... <span style="color:var(--ok)">OK</span></div>
+  <div class="bar"><i id="bootbar"></i></div>
+  <div class="skip">[ TOCA PARA SALTAR ]</div>
+</div>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="themes">
+      <b class="t1 on" onclick="setTheme('',this)"></b>
+      <b class="t2" onclick="setTheme('purple',this)"></b>
+      <b class="t3" onclick="setTheme('orange',this)"></b>
+    </div>
+  </div>
+
+  <div class="orb-wrap"><div class="orb">
+    <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+    <div class="dot d1"></div><div class="dot d2"></div>
+    <div class="core">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M12 3v9l6.5 3.8A9 9 0 1 0 12 3Z"/><circle cx="12" cy="12" r="9"/></svg>
+    </div>
+  </div></div>
+
+  <div class="brand">MIXYBOT</div>
+  <div style="text-align:center;color:var(--mut);letter-spacing:4px;font-size:14px;margin:-8px 0 16px">⋆˚࿔ 𝗠𝗶𝘅𝘆𝗕𝗼𝘁 𝜗𝜚</div>
+  <div class="badges">
+    <span class="badge on">SYS ONLINE</span>
+    <span class="badge clk mono" id="clk1">00:00:00</span>
+    <span class="badge clk mono" id="clk2">00:00:00</span>
+  </div>
+
+  <!-- ===== VISTA PANEL ===== -->
+  <div class="view on" id="v-panel">
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">Usuarios</div><div class="v" id="st-usuarios">0</div></div>
+        <div class="stat"><div class="k">Grupos</div><div class="v" id="st-grupos">0</div></div>
+        <div class="sep"></div>
+        <div class="stat full"><div class="k">Bots conectados</div><div class="v" id="st-bots">0</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title">SUBBOT</div>
+      <hr class="dash">
+      <input class="in mono" id="num" inputmode="numeric" placeholder="EJ: 569...">
+      <button class="btn" onclick="pedirCodigo()">PEDIR CODIGO</button>
+      <div class="code-out" id="codeout">
+        <div class="lbl">TU CODIGO DE VINCULACION</div>
+        <div class="code mono" id="codeval">————</div>
+        <div class="muttxt" style="margin-top:8px">Ábrelo en WhatsApp → Dispositivos vinculados → Vincular con número.</div>
+      </div>
+    </div>
+
+    <div class="card ultra" style="border-left-color:var(--warn)">
+      <div class="row">
+        <div><div class="nm">ULTRA</div><div class="sub">Subbots premium con token</div></div>
+        <button class="btn gold" onclick="toast('🔑 Pega tu token ULTRA para vincular (demo)')">VINCULAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VISTA STATS ===== -->
+  <div class="view" id="v-stats">
+    <div class="card">
+      <div class="title" style="color:var(--a1)">ESTADÍSTICAS</div>
+      <hr class="dash">
+      <div class="kpi"><span class="l">CPU</span><span class="n" id="cpu">12%</span></div>
+      <div class="barline"><i id="cpubar" style="width:12%"></i></div>
+      <div class="kpi" style="margin-top:12px"><span class="l">Memoria</span><span class="n" id="ram">38%</span></div>
+      <div class="barline"><i id="rambar" style="width:38%"></i></div>
+      <div class="kpi" style="margin-top:12px"><span class="l">Mensajes/min</span><span class="n" id="mpm">0</span></div>
+      <div class="kpi"><span class="l">Bots activos</span><span class="n">703 / 740</span></div>
+      <div class="kpi"><span class="l">Uptime</span><span class="n mono" id="up">09:32:14</span></div>
+    </div>
+  </div>
+
+  <!-- ===== VISTA CHAT/AYUDA ===== -->
+  <div class="view" id="v-chat">
+    <div class="card">
+      <div class="title" style="color:var(--a2)">SOPORTE</div>
+      <hr class="dash">
+      <p class="muttxt">Escríbele al bot por WhatsApp con <b style="color:var(--txt)">.ayuda</b> para ver todos los comandos, o aquí abajo manda tu mensaje al staff.</p>
+      <input class="in" style="margin-top:12px" placeholder="Tu mensaje...">
+      <button class="btn ghost" onclick="toast('✉️ Mensaje enviado al staff (demo)')">ENVIAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- nav inferior -->
+<div class="nav">
+  <b class="on" data-v="panel" onclick="go('panel',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></b>
+  <b data-v="stats" onclick="go('stats',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></b>
+  <b data-v="chat" onclick="go('chat',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></b>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* MixyBot panel — conectado a la API del panel (/api/stats, /api/pair, /api/sub) */
+const nf = n => Number(n||0).toLocaleString('es-MX');
+
+/* ---- BIOS boot ---- */
+let bootStep=0; const lines=document.querySelectorAll('#boot .ln'); const bar=document.getElementById('bootbar');
+const bootTimer=setInterval(()=>{
+  if(bootStep<lines.length){ lines[bootStep].classList.add('show'); bar.style.width=Math.round((bootStep+1)/lines.length*100)+'%'; bootStep++; }
+  else{ clearInterval(bootTimer); setTimeout(endBoot,500); }
+},360);
+function endBoot(){ document.getElementById('boot').classList.add('hide'); startCounts(); }
+function skipBoot(){ clearInterval(bootTimer); endBoot(); }
+
+/* ---- temas ---- */
+function setTheme(t,el){ document.documentElement.setAttribute('data-theme',t);
+  document.querySelectorAll('.themes b').forEach(b=>b.classList.remove('on')); el.classList.add('on'); }
+
+/* ---- stats reales (animadas) ---- */
+function animTo(id,end){ const el=document.getElementById(id); if(!el)return;
+  const start=+(el.textContent.replace(/\D/g,''))||0, diff=end-start;
+  if(diff===0){ el.textContent=nf(end); return; }
+  const t0=performance.now(), dur=800;
+  (function f(t){ const k=Math.min(1,(t-t0)/dur); el.textContent=nf(Math.round(start+diff*k)); if(k<1)requestAnimationFrame(f); })(performance.now());
+}
+async function loadStats(){ try{ const d=await (await fetch('/api/stats',{cache:'no-store'})).json();
+  animTo('st-usuarios',d.usuarios||0); animTo('st-grupos',d.grupos||0); animTo('st-bots',d.bots||0);
+  const sys=document.querySelector('.badge.on'); if(sys) sys.textContent = d.host_online ? 'SYS ONLINE' : 'HOST OFFLINE';
+}catch(e){} }
+let statsStarted=false;
+function startCounts(){ if(statsStarted)return; statsStarted=true; loadStats(); setInterval(loadStats,8000); }
+
+/* ---- relojes (uptime demo) ---- */
+let s1=9*3600+32*14, s2=2*3600+12*33;
+function fmt(s){const h=(s/3600|0),m=(s/60%60|0),x=(s%60);return [h,m,x].map(n=>String(n).padStart(2,'0')).join(':');}
+setInterval(()=>{ s1++;s2++; document.getElementById('clk1').textContent=fmt(s1);
+  document.getElementById('clk2').textContent=fmt(s2); const up=document.getElementById('up'); if(up)up.textContent=fmt(s1); },1000);
+
+/* ---- stats vivas (demo) ---- */
+setInterval(()=>{
+  const cpu=8+Math.round(Math.random()*20), ram=34+Math.round(Math.random()*12), mpm=120+Math.round(Math.random()*400);
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  set('cpu',cpu+'%'); set('ram',ram+'%'); set('mpm',mpm.toLocaleString('es-MX'));
+  const cb=document.getElementById('cpubar'),rb=document.getElementById('rambar');
+  if(cb)cb.style.width=cpu+'%'; if(rb)rb.style.width=ram+'%';
+},1600);
+
+/* ---- subbot: pedir código (real) ---- */
+let pollTimer=null;
+async function pedirCodigo(){
+  const n=document.getElementById('num').value.replace(/\D/g,'');
+  if(n.length<10){ toast('⚠️ Escribe tu número completo con lada'); return; }
+  const out=document.getElementById('codeout'), val=document.getElementById('codeval');
+  val.textContent='· · · · · · · ·'; out.classList.add('show'); toast('⏳ Pidiendo código…');
+  let d;
+  try{ const r=await fetch('/api/pair',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({number:n})});
+    d=await r.json(); if(!r.ok||d.error){ toast('⚠️ '+(d.error||'No se pudo')); out.classList.remove('show'); return; }
+  }catch(e){ toast('⚠️ Sin conexión con el panel'); out.classList.remove('show'); return; }
+  clearInterval(pollTimer); let tries=0;
+  pollTimer=setInterval(async()=>{
+    tries++;
+    try{ const s=await (await fetch('/api/sub?id='+d.id,{cache:'no-store'})).json();
+      if(s.connected){ clearInterval(pollTimer); val.textContent='✅ VINCULADO'; toast('✅ Tu bot quedó conectado'); return; }
+      if(s.code) val.textContent=s.code;
+    }catch(e){}
+    if(tries>50){ clearInterval(pollTimer); if(String(val.textContent).includes('·')) toast('⚠️ El host no respondió. ¿Está prendido el bot en Cafirexos?'); }
+  },3000);
+}
+
+/* ---- navegación ---- */
+function go(v,el){ document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.getElementById('v-'+v).classList.add('on');
+  document.querySelectorAll('.nav b').forEach(b=>b.classList.remove('on')); el.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'}); }
+
+/* ---- toast ---- */
+let tt; function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show');
+  clearTimeout(tt); tt=setTimeout(()=>el.classList.remove('show'),2600); }
+</script>
+</body>
+</html>
