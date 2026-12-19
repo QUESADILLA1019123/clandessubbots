@@ -12,7 +12,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "mixybot"
-database_id = "PON_AQUI_TU_DATABASE_ID"
+database_id = "8e450d9f-7e27-4d79-9923-2bed6cb9b1b2"
 
 # Llave secreta que comparte el host (el bot en Cafirexos) para hablar con el panel.
 # NO la pongas aquí en texto. Súbela como secreto:  wrangler secret put HOST_KEY
