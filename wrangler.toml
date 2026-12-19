@@ -1,4 +1,4 @@
-name = "mixybot-panel"
+name = "clandessubbots"
 main = "src/worker.js"
 compatibility_date = "2024-11-01"
 
