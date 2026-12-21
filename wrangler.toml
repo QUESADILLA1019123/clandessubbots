@@ -15,5 +15,10 @@ database_name = "mixybot"
 database_id = "8e450d9f-7e27-4d79-9923-2bed6cb9b1b2"
 
 # Llave secreta que comparte el host (el bot en Cafirexos) para hablar con el panel.
-# NO la pongas aquí en texto. Súbela como secreto:  wrangler secret put HOST_KEY
-# y en el .env del host pon:  SUBBOTS_PANEL=https://TU-PANEL.workers.dev   SUBBOTS_KEY=<la misma llave>
+# NO la pongas aquí en texto. Está como variable/secreto de BUILD (HOST_KEY) en Cloudflare,
+# y en el .env del host va:  SUBBOTS_PANEL=https://TU-PANEL.workers.dev   SUBBOTS_KEY=<la misma llave>
+
+# Al desplegar, pasa el HOST_KEY (secreto de BUILD) a secreto de EJECUCIÓN, para que el panel lo vea al correr.
+# Si el build no tiene HOST_KEY definido, se omite (no pisa el secreto con vacío).
+[build]
+command = "if [ -n \"$HOST_KEY\" ]; then printf %s \"$HOST_KEY\" | npx wrangler secret put HOST_KEY; else echo 'HOST_KEY vacio en el build: omito secret put'; fi"
